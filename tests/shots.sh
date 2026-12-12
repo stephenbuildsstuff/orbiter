@@ -34,6 +34,7 @@ sleep 3.5
 shot "06 main, first channel"
 typ "45"; sleep 2.4; sleep 4
 shot "07 tuned 45, playing"
+echo "now.json while playing: $(cat "$HOME/.local/state/orbiter/now.json")"
 k Down; k Down; sleep 1.6
 shot "08 browsing while 45 plays"
 k Right; k Right; k Right
@@ -58,6 +59,8 @@ echo "app exit: $(wait $APP; echo $?)"
 echo "== processes left (want none) =="; pgrep -af "mock_sxmd.py --port|--title=orbiter-audio" || echo none
 echo "== files =="; stat -c '%a %n' "$HOME/.config/orbiter" "$HOME/.config/orbiter/login" "$HOME/.local/state/orbiter" "$HOME/.local/state/orbiter/"*.log 2>&1
 echo "== the password anywhere in logs/state? (want nothing) =="; grep -rl "correct-horse-battery\|wrong-password" "$HOME/.local/state/orbiter" "$OUT/app.out" 2>/dev/null || echo "not found"
+echo "== now.json for other apps (want 600, running false after quit, no password) =="
+stat -c '%a' "$HOME/.local/state/orbiter/now.json"; cat "$HOME/.local/state/orbiter/now.json"; echo
 echo "== daemon saw the login only on stdin? =="; cat "$OUT/record.json"; echo
 echo "== app output =="; tail -5 "$OUT/app.out"
 echo "== orbiter.log =="; cat "$HOME/.local/state/orbiter/orbiter.log"

@@ -9,6 +9,7 @@ Keyboard: Enter/Esc/Tab do A/B/Y, digits tune a channel number, S stars, Q quits
 """
 
 import argparse
+import json
 import math
 import os
 import queue
@@ -32,7 +33,7 @@ import backend as B  # noqa: E402
 import look as L  # noqa: E402
 from look import C  # noqa: E402
 
-VERSION = "1.0.1"
+VERSION = "1.0.2"
 HEAD_H = 58
 LIST = pygame.Rect(18, 70, 432, 586)
 RIGHT = pygame.Rect(462, 70, 800, 586)
@@ -582,8 +583,34 @@ class App:
                 self.action(act)
 
     # ------------------------------------------------------------------ tick
+    def publish_now(self, final=False):
+        """What is playing, for the user's other apps (Deckhand shows it): ~/.local/state/orbiter/now.json, 0600.
+        The channel and the track only; nothing about the login."""
+        if final:
+            d = {"v": 1, "running": False}
+        else:
+            d = {"v": 1, "running": True, "state": self.play_state, "link": self.link_state}
+            ch = self.tuned
+            if ch:
+                e = self.np.get(ch.id)
+                info = e["d"] if e and isinstance(e.get("d"), dict) else {}
+                d.update({"num": ch.num, "name": ch.name, "artist": (info.get("artist") or "").strip(),
+                          "title": (info.get("title") or "").strip()})
+        key = json.dumps(d, sort_keys=True)
+        if key == getattr(self, "_now_last", None):
+            return
+        self._now_last = key
+        d["t"] = int(time.time())
+        try:
+            B.write_private(os.path.join(self.paths.state, "now.json"), json.dumps(d))
+        except OSError:
+            pass
+
     def update(self, dt):
         now = time.time()
+        if now - getattr(self, "_now_t", 0.0) >= 1.0:
+            self._now_t = now
+            self.publish_now()
         if self.toast and now > self.toast[1]:
             self.toast = None
             self.full = True
@@ -1244,6 +1271,7 @@ class App:
     def shutdown(self):
         self.log("quit")
         self.store.save()
+        self.publish_now(final=True)
         try:
             self.player.quit()
         finally:
