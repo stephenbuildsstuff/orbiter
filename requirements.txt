@@ -1,0 +1,6 @@
+# Python packages Orbiter adds inside its own venv (all pure Python). pygame, aiohttp, httpx, pydantic and
+# tenacity come from the system's packages (install.sh asks apt for them); the venv can see those.
+python-xlib==0.33
+fake-useragent==2.2.0
+make-it-sync==2.1.1
+ua-parser==1.0.2

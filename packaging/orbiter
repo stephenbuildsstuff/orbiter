@@ -1,0 +1,4 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Orbiter launcher; install.sh fills in the folder.
+exec "@PREFIX@/venv/bin/python" "@PREFIX@/app/orbiter.py" "$@"

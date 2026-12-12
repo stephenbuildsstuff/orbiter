@@ -1,0 +1,6 @@
+# fetched by tools/fetch-sxm.sh, never committed
+vendor/
+venv/
+shots/
+__pycache__/
+*.pyc

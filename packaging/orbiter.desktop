@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Orbiter
+GenericName=Satellite Radio
+Comment=Listen to your SiriusXM channels live
+Exec=@BINDIR@/orbiter
+Icon=@PREFIX@/orbiter.png
+Terminal=false
+Categories=AudioVideo;Audio;Player;
+StartupWMClass=Orbiter
